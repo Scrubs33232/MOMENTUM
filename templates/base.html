@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Momentum Analytics Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        body { 
+            background-color: #06080c; 
+            color: #E5E7EB; 
+            font-family: system-ui, -apple-system, sans-serif;
+        }
+        .dark-card {
+            background-color: #0d1117;
+            border: 1px solid #1f293d;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <header class="bg-[#0b0f17] px-6 py-4 flex items-center justify-between border-b border-slate-800 sticky top-0 z-50">
+        <div class="flex items-center gap-3">
+            <div class="w-9 h-9 bg-emerald-500 rounded-lg flex items-center justify-center text-slate-950 font-black text-xl shadow-lg shadow-emerald-500/20">M</div>
+            <div>
+                <span class="text-xl font-black tracking-wider text-white uppercase">Momentum</span>
+                <span class="text-[9px] text-emerald-400 block tracking-widest font-mono uppercase">Live Telemetry System</span>
+            </div>
+        </div>
+
+        <div class="flex-1 max-w-xl mx-8">
+            <div class="relative bg-slate-950 border-2 border-slate-800 rounded-xl focus-within:border-emerald-500 transition-all duration-200">
+                <input 
+                    type="text" 
+                    id="prompt-input"
+                    placeholder="Find me tycoon games with over 2000 players..." 
+                    class="w-full bg-transparent border-0 focus:outline-none text-sm px-5 py-3.5 pl-12 text-slate-200 placeholder:text-slate-600"
+                    onkeydown="if(event.key === 'Enter') triggerAISearch()"
+                >
+                <div class="absolute left-4 top-1/2 -translate-y-1/2 text-slate-500">
+                    <i class="fa-solid fa-bolt text-emerald-500 animate-pulse"></i>
+                </div>
+                <button onclick="triggerAISearch()" class="absolute right-2 top-1/2 -translate-y-1/2 bg-emerald-500 hover:bg-emerald-600 text-slate-950 px-3 py-1.5 rounded-lg text-xs font-bold uppercase transition">
+                    Analyze
+                </button>
+            </div>
+        </div>
+
+        <div class="flex items-center gap-4">
+            {% if session.get('user_id') %}
+                <div class="flex items-center gap-3 bg-slate-950 p-1.5 pr-4 rounded-xl border border-slate-800">
+                    <img src="{{ session.get('avatar') }}" class="w-8 h-8 rounded-lg object-cover border border-slate-700" alt="Avatar">
+                    <div>
+                        <div class="text-xs font-bold text-white leading-none mb-0.5">@{{ session.get('username') }}</div>
+                        <a href="/logout" class="text-[10px] text-red-400 hover:underline">Disconnect Profile</a>
+                    </div>
+                </div>
+            {% else %}
+                <a href="/discord/login" class="px-4 py-2.5 bg-[#5865F2] hover:bg-[#4752C4] text-white text-xs font-bold uppercase tracking-wider rounded-xl flex items-center gap-2 transition shadow-lg shadow-blue-500/10">
+                    <i class="fa-brands fa-discord text-sm"></i>
+                    <span>Link Discord Profile</span>
+                </a>
+            {% endif %}
+        </div>
+    </header>
+
+    <div class="flex flex-1 overflow-hidden">
+        <div class="w-16 bg-[#070a0f] border-r border-slate-900 flex flex-col items-center py-6 gap-6 text-slate-500">
+            <div class="p-3 text-emerald-400 bg-emerald-500/10 rounded-xl cursor-pointer"><i class="fa-solid fa-chart-pie text-xl"></i></div>
+            <div class="p-3 hover:text-slate-300 rounded-xl cursor-pointer transition"><i class="fa-solid fa-database text-xl"></i></div>
+            <div class="p-3 hover:text-slate-300 rounded-xl cursor-pointer transition"><i class="fa-solid fa-history text-xl"></i></div>
+            <div class="mt-auto p-3 hover:text-slate-300 rounded-xl cursor-pointer transition"><i class="fa-solid fa-sliders text-xl"></i></div>
+        </div>
+
+        <div class="flex-1 p-8 overflow-auto">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-5 mb-8">
+                <div class="dark-card p-5 rounded-xl border-l-4 border-l-emerald-500">
+                    <div class="text-xs font-mono uppercase text-slate-500 tracking-wider mb-1">Available Engine Passes</div>
+                    <div class="text-2xl font-black text-white font-mono" id="token-display">{{ credits }} Tokens</div>
+                    <p class="text-[11px] text-slate-400 mt-1">Refreshes dynamically via cron synchronization endpoints.</p>
+                </div>
+                <div class="dark-card p-5 rounded-xl border-l-4 border-l-blue-500">
+                    <div class="text-xs font-mono uppercase text-slate-500 tracking-wider mb-1">Telemetry Mapping Source</div>
+                    <div class="text-2xl font-black text-blue-400 font-mono flex items-center gap-1.5">
+                        Roblox API <span class="text-xs bg-blue-500/10 text-blue-400 border border-blue-500/20 px-1.5 py-0.5 rounded uppercase font-bold">Live</span>
+                    </div>
+                    <p class="text-[11px] text-slate-400 mt-1">Cross-referenced against verified **RoTrends** metadata logs.</p>
+                </div>
+                <div class="dark-card p-5 rounded-xl border-l-4 border-l-purple-500">
+                    <div class="text-xs font-mono uppercase text-slate-500 tracking-wider mb-1">Current Server Identity Status</div>
+                    <div class="text-2xl font-black text-purple-400 font-mono flex items-center gap-2">
+                        {% if session.get('user_id') %} Verified Premium {% else %} Local Anonymous {% endif %}
+                    </div>
+                    <p class="text-[11px] text-slate-400 mt-1">Link Discord accounts to unlock expanded tracking depth limits.</p>
+                </div>
+            </div>
+
+            <div class="mb-6">
+                <h2 class="text-2xl font-black tracking-tight text-white flex items-center gap-2 uppercase">
+                    Live Telemetry Index Matrix
+                </h2>
+                <p class="text-sm text-slate-500" id="ai-summary-text">Displaying immediate dynamic indexing profiles matching parameters.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="games-grid">
+                {% if all_games %}
+                    {% for game in all_games %}
+                    <div class="dark-card p-5 rounded-xl flex flex-col justify-between hover:border-slate-700 transition">
+                        <div>
+                            <div class="flex gap-4 items-start mb-3">
+                                <img src="{{ game.thumbnail }}" class="w-12 h-12 rounded-lg object-cover bg-slate-800 border border-slate-700" alt="Icon">
+                                <div class="w-full">
+                                    <h4 class="font-bold text-white text-md truncate max-w-[200px]">{{ game.title }}</h4>
+                                    <div class="flex items-center gap-2 mt-0.5">
+                                        <span class="text-xs text-slate-400">{{ game.genre }}</span>
+                                        <span class="bg-slate-800 text-slate-500 text-[9px] px-2 py-0.5 rounded">Initial Load Sync</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="grid grid-cols-3 gap-2 text-center bg-slate-950/60 p-2 rounded-lg my-3 text-xs">
+                                <div><span class="block text-slate-500 text-[10px] uppercase">CCU</span><strong class="text-emerald-400 font-mono">{{ "{:,}".format(game.ccu) }}</strong></div>
+                                <div><span class="block text-slate-500 text-[10px] uppercase">Peak CCU</span><strong class="text-white font-mono">{{ "{:,}".format(game.peak_ccu) }}</strong></div>
+                                <div><span class="block text-slate-500 text-[10px] uppercase">Visits</span><strong class="text-cyan-400 font-mono">{{ "{:,}".format(game.visits) }}</strong></div>
+                            </div>
+                        </div>
+                        <div class="flex justify-between items-center pt-3 border-t border-slate-800 text-xs gap-2">
+                            <div><span class="text-slate-500">Trend Score:</span> <span class="text-emerald-400 font-bold font-mono">{{ game.trend_score }} pts</span></div>
+                            <div class="flex items-center gap-2">
+                                <span class="bg-emerald-500/10 text-emerald-400 px-2 py-0.5 rounded text-[10px] uppercase tracking-wide font-extrabold">{{ game.status }}</span>
+                                <a href="{{ game.roblox_link }}" target="_blank" class="bg-emerald-500 hover:bg-emerald-600 text-slate-950 px-2.5 py-1 rounded font-bold text-[10px] tracking-wide uppercase transition flex items-center gap-0.5">
+                                    Launch ↗
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <script>
+        async function triggerAISearch() {
+            const promptInput = document.getElementById('prompt-input');
+            const grid = document.getElementById('games-grid');
+            const summaryText = document.getElementById('ai-summary-text');
+            const tokenDisplay = document.getElementById('token-display');
+            
+            const promptValue = promptInput.value.trim();
+            if (!promptValue) return alert("Please specify a scanning prompt trace before searching.");
+
+            // Visual feedback loop trigger state
+            summaryText.innerHTML = `<i class="fa-solid fa-spinner animate-spin text-emerald-400"></i> Running pipeline search traces across external systems...`;
+            grid.innerHTML = '';
+
+            try {
+                const response = await fetch('/api/search', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ prompt: promptValue })
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    summaryText.innerText = "Search pipeline halted.";
+                    alert(data.error || "An index error occurred during standard query lookup loops.");
+                    return;
+                }
+
+                // Update system statuses dynamic variables
+                tokenDisplay.innerText = `${data.remaining_credits} Tokens`;
+                summaryText.innerText = data.ai_response;
+
+                if (!data.games || data.games.length === 0) {
+                    grid.innerHTML = `<div class="col-span-full text-center py-12 text-slate-500 text-sm font-mono">No telemetry objects verified matching this specific string pattern.</div>`;
+                    return;
+                }
+
+                // Inject accurate cards with links and RoTrends verification badges
+                data.games.forEach(game => {
+                    const verifyBadge = game.fact_checked 
+                        ? `<span class="bg-blue-500/10 text-blue-400 border border-blue-500/30 text-[9px] px-2 py-0.5 rounded flex items-center gap-1 font-bold">✓ Verified via RoTrends</span>`
+                        : `<span class="bg-slate-800 text-slate-500 text-[9px] px-2 py-0.5 rounded">Roblox Live Sync</span>`;
+
+                    grid.innerHTML += `
+                    <div class="dark-card p-5 rounded-xl flex flex-col justify-between border border-slate-800 border-l-2 border-l-emerald-500/60 hover:border-slate-700 transition">
+                        <div>
+                            <div class="flex gap-4 items-start mb-3">
+                                <img src="${game.thumbnail}" class="w-12 h-12 rounded-lg object-cover bg-slate-800 border border-slate-700">
+                                <div class="w-full">
+                                    <div class="flex items-center justify-between gap-2 mb-1">
+                                        <h4 class="font-bold text-white text-md truncate max-w-[180px]">${game.title}</h4>
+                                        <span class="text-[10px] font-mono bg-emerald-950 text-emerald-400 px-1.5 py-0.5 rounded border border-emerald-800/60">${game.ai_match_score}% Fit</span>
+                                    </div>
+                                    <div class="flex items-center gap-2">
+                                        <span class="text-xs text-slate-400">${game.genre}</span>
+                                        ${verifyBadge}
+                                    </div>
+                                </div>
+                            </div>
+                            <p class="text-xs text-slate-400 italic bg-slate-950 p-2 rounded mb-3 border border-slate-900">
+                                <strong class="text-emerald-400 not-italic block uppercase text-[9px] tracking-wider mb-0.5">Analysis Breakdown:</strong>
+                                ${game.ai_explanation}
+                            </p>
+                            <div class="grid grid-cols-3 gap-2 text-center bg-slate-950/60 p-2 rounded-lg my-3 text-xs">
+                                <div><span class="block text-slate-500 text-[10px] uppercase">CCU</span><strong class="text-emerald-400 font-mono">${game.ccu.toLocaleString()}</strong></div>
+                                <div><span class="block text-slate-500 text-[10px] uppercase">Peak CCU</span><strong class="text-white font-mono">${game.peak_ccu.toLocaleString()}</strong></div>
+                                <div><span class="block text-slate-500 text-[10px] uppercase">Visits</span><strong class="text-cyan-400 font-mono">${game.visits.toLocaleString()}</strong></div>
+                            </div>
+                        </div>
+                        <div class="flex justify-between items-center pt-3 border-t border-slate-800 text-xs gap-2">
+                            <div><span class="text-slate-500">Trend Metric:</span> <span class="text-emerald-400 font-bold font-mono">${game.trend_score} pts</span></div>
+                            <div class="flex items-center gap-2">
+                                <span class="px-2 py-0.5 rounded text-[10px] uppercase tracking-wide font-extrabold ${game.status === 'Dying' ? 'bg-red-500/10 text-red-400' : 'bg-emerald-500/10 text-emerald-400'}">
+                                    ${game.status}
+                                </span>
+                                <a href="${game.roblox_link}" target="_blank" class="bg-emerald-500 hover:bg-emerald-600 text-slate-950 px-2.5 py-1 rounded font-bold text-[10px] tracking-wide uppercase transition flex items-center gap-0.5">
+                                    Launch ↗
+                                </a>
+                            </div>
+                        </div>
+                    </div>`;
+                });
+
+            } catch (err) {
+                console.error(err);
+                summaryText.innerText = "Connection loop dropped.";
+                alert("Critical timeout communicating with backend engine routing maps.");
+            }
+        }
+    </script>
+</body>
+</html>

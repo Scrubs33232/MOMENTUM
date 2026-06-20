@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Momentum Systems</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        body {
+            background:
+                radial-gradient(circle at top left, rgba(124,58,237,.16), transparent 30%),
+                radial-gradient(circle at top right, rgba(8,145,178,.12), transparent 26%),
+                #07070c;
+            color: #f3f4f6;
+            font-family: system-ui, -apple-system, sans-serif;
+        }
+        .panel { background:#101018; border:1px solid #1e1e2d; }
+        .card { background:#13131c; border:1px solid #1f1f2e; }
+        .chip { background:#171726; border:1px solid #26263b; }
+        .chip-active { background:#251b40; border-color:#5b38c4; color:#e9ddff; }
+        .premium-btn { background:linear-gradient(135deg,#7c3aed 0%,#6d28d9 100%); }
+        .input-box { background:#1b1b29; border:1px solid #2d2d44; }
+        .tab-active { background:#251b40; border-color:#5b38c4; color:#e9ddff; }
+        .nav-active { background:#201735; border-color:#5b38c4; color:#f3e8ff; }
+    </style>
+</head>
+<body class="min-h-screen">
+    <header class="sticky top-0 z-20 bg-[#0b0b11]/90 backdrop-blur border-b border-[#1e1e2d]">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <i class="fa-solid fa-compass text-2xl text-[#7c3aed]"></i>
+                <div>
+                    <div class="text-white font-black tracking-wider uppercase">Momentum Systems</div>
+                    <div class="text-[10px] uppercase tracking-[0.3em] text-slate-500 font-bold">AI Search, history, saved games, alerts, compare, marketplace</div>
+                </div>
+            </div>
+            <div class="flex items-center gap-3">
+                <a href="/" class="px-4 py-2 rounded-xl border border-[#1e1e2d] text-slate-300 hover:text-white hover:bg-white/5 transition text-sm">Back to Dashboard</a>
+                <a href="/sell" class="px-4 py-2 rounded-xl premium-btn text-white font-bold text-sm hover:opacity-95 transition">Sell Your Game</a>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+        <div class="grid xl:grid-cols-[280px_minmax(0,1fr)] gap-6 items-start">
+            <aside class="panel rounded-3xl p-4 sm:p-5 xl:sticky xl:top-24 xl:h-[calc(100vh-8rem)] overflow-y-auto">
+                <div class="mb-4">
+                    <div class="text-[10px] uppercase tracking-[0.35em] text-slate-500 font-bold">Navigation</div>
+                    <h2 class="text-2xl font-black text-white mt-1">Tools</h2>
+                </div>
+                <div class="space-y-2">
+                    <a href="/search" class="{% if active_page in ['search', 'systems'] %}nav-active{% else %}chip{% endif %} w-full flex items-center gap-3 px-4 py-3 rounded-2xl border text-left font-bold transition"><i class="fa-solid fa-wand-magic-sparkles w-4 text-[#a78bfa]"></i><span>AI Search</span></a>
+                    <a href="/history" class="{% if active_page == 'history' %}nav-active{% else %}chip{% endif %} w-full flex items-center gap-3 px-4 py-3 rounded-2xl border text-left font-bold transition"><i class="fa-solid fa-clock-rotate-left w-4 text-cyan-300"></i><span>Search History</span></a>
+                    <a href="/saved" class="{% if active_page == 'saved' %}nav-active{% else %}chip{% endif %} w-full flex items-center gap-3 px-4 py-3 rounded-2xl border text-left font-bold transition"><i class="fa-solid fa-bookmark w-4 text-emerald-300"></i><span>Saved Games</span></a>
+                    <a href="/compare" class="{% if active_page == 'compare' %}nav-active{% else %}chip{% endif %} w-full flex items-center gap-3 px-4 py-3 rounded-2xl border text-left font-bold transition"><i class="fa-solid fa-code-compare w-4 text-orange-300"></i><span>Compare</span></a>
+                    <a href="/alerts" class="{% if active_page == 'alerts' %}nav-active{% else %}chip{% endif %} w-full flex items-center gap-3 px-4 py-3 rounded-2xl border text-left font-bold transition"><i class="fa-solid fa-bell w-4 text-rose-300"></i><span>Alerts</span></a>
+                    <a href="/sell" class="{% if active_page == 'sell' %}nav-active{% else %}chip{% endif %} w-full flex items-center gap-3 px-4 py-3 rounded-2xl border text-left font-bold transition"><i class="fa-solid fa-store w-4 text-violet-300"></i><span>Sell Board</span></a>
+                </div>
+            </aside>
+
+            <section class="space-y-6">
+        <section id="tab-search" class="sys-panel panel rounded-3xl p-5 sm:p-6 space-y-4">
+            <div class="flex items-center justify-between gap-3">
+                <div>
+                    <h2 class="text-2xl font-black text-white">Natural language search</h2>
+                    <p class="text-sm text-slate-400">Describe what you want and Momentum interprets the intent.</p>
+                </div>
+                <button id="run-search" class="premium-btn text-white font-bold px-4 py-2 rounded-xl">Search</button>
+            </div>
+            <div class="input-box rounded-2xl p-1.5 flex items-center gap-3">
+                <i class="fa-solid fa-wand-magic-sparkles text-slate-500 pl-3"></i>
+                <input id="search-prompt" class="w-full bg-transparent border-0 focus:outline-none text-slate-100 py-2.5" placeholder="cozy farming games under 20, low competition, high ratings">
+            </div>
+            <div class="grid md:grid-cols-4 gap-3">
+                <input id="search-min-ccu" type="number" min="0" value="0" class="input-box rounded-xl px-4 py-3 text-white" placeholder="Min CCU">
+                <input id="search-genre" type="text" class="input-box rounded-xl px-4 py-3 text-white" placeholder="Genre">
+                <select id="search-status" class="input-box rounded-xl px-4 py-3 text-white">
+                    <option value="all">All status</option>
+                    <option value="trending">Trending</option>
+                    <option value="stable">Stable</option>
+                    <option value="dying">Dying</option>
+                </select>
+                <select id="search-sort" class="input-box rounded-xl px-4 py-3 text-white">
+                    <option value="trend_score">Trend Score</option>
+                    <option value="current_ccu">Current CCU</option>
+                    <option value="visits">Visits</option>
+                    <option value="peak_ccu">Peak CCU</option>
+                </select>
+            </div>
+            <div class="flex flex-wrap gap-2 text-xs text-slate-400">
+                <span class="chip px-3 py-1 rounded-full">LLM intent parsing</span>
+                <span class="chip px-3 py-1 rounded-full">Natural language filters</span>
+                <span class="chip px-3 py-1 rounded-full">Auto history tracking</span>
+            </div>
+            <div id="search-summary" class="text-sm text-slate-400">Search results will appear below.</div>
+            <div id="search-results" class="grid gap-3"></div>
+        </section>
+
+        <section id="tab-history" class="sys-panel hidden panel rounded-3xl p-5 sm:p-6 space-y-4">
+            <div class="flex items-center justify-between">
+                <div><h2 class="text-2xl font-black text-white">Search History</h2><p class="text-sm text-slate-400">Replay prior queries without retyping.</p></div>
+                <button data-refresh="history" class="px-4 py-2 rounded-xl border border-[#2a2a40] text-slate-200 hover:bg-white/5 transition">Refresh</button>
+            </div>
+            <div id="history-list" class="grid gap-3"></div>
+        </section>
+
+        <section id="tab-saved" class="sys-panel hidden panel rounded-3xl p-5 sm:p-6 space-y-4">
+            <div class="flex items-center justify-between">
+                <div><h2 class="text-2xl font-black text-white">Saved Games</h2><p class="text-sm text-slate-400">Your bookmarked library for quick access and tracking.</p></div>
+                <button data-refresh="saved" class="px-4 py-2 rounded-xl border border-[#2a2a40] text-slate-200 hover:bg-white/5 transition">Refresh</button>
+            </div>
+            <div id="saved-list" class="grid md:grid-cols-2 xl:grid-cols-3 gap-3"></div>
+        </section>
+
+        <section id="tab-compare" class="sys-panel hidden panel rounded-3xl p-5 sm:p-6 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <div><h2 class="text-2xl font-black text-white">Compare</h2><p class="text-sm text-slate-400">Side-by-side stats for any 2+ games.</p></div>
+                <div class="flex gap-2">
+                    <input id="compare-ids" class="input-box rounded-xl px-4 py-2 text-white w-80 max-w-full" placeholder="Paste game IDs, comma-separated">
+                    <button id="compare-from-input" class="premium-btn text-white font-bold px-4 py-2 rounded-xl">Run</button>
+                </div>
+            </div>
+            <div id="compare-table" class="overflow-auto"></div>
+        </section>
+
+        <section id="tab-alerts" class="sys-panel hidden panel rounded-3xl p-5 sm:p-6 space-y-4">
+            <div class="grid lg:grid-cols-[0.9fr_1.1fr] gap-6">
+                <div class="space-y-4">
+                    <div><h2 class="text-2xl font-black text-white">Alerts</h2><p class="text-sm text-slate-400">Trigger notifications on price or performance conditions.</p></div>
+                    <div class="space-y-3">
+                        <input id="alert-name" class="input-box rounded-xl px-4 py-3 w-full text-white" placeholder="Alert name">
+                        <input id="alert-query" class="input-box rounded-xl px-4 py-3 w-full text-white" placeholder="Game ID or query">
+                        <div class="grid grid-cols-3 gap-3">
+                            <select id="alert-field" class="input-box rounded-xl px-4 py-3 text-white"><option value="ccu">CCU</option><option value="price">Price</option></select>
+                            <select id="alert-op" class="input-box rounded-xl px-4 py-3 text-white"><option value="below">Below</option><option value="above">Above</option></select>
+                            <input id="alert-threshold" type="number" class="input-box rounded-xl px-4 py-3 text-white" placeholder="Threshold">
+                        </div>
+                        <button id="alert-create" class="premium-btn text-white font-bold px-4 py-3 rounded-xl w-full">Create Alert</button>
+                    </div>
+                </div>
+                <div>
+                    <div class="flex items-center justify-between mb-4"><h3 class="text-lg font-bold text-white">Existing Alerts</h3><button data-refresh="alerts" class="px-4 py-2 rounded-xl border border-[#2a2a40] text-slate-200 hover:bg-white/5 transition">Refresh</button></div>
+                    <div id="alerts-list" class="grid gap-3"></div>
+                </div>
+            </div>
+        </section>
+
+        <section id="tab-sell" class="sys-panel hidden panel rounded-3xl p-5 sm:p-6 space-y-4">
+            <div class="grid xl:grid-cols-[0.9fr_1.1fr] gap-6">
+                <div class="space-y-4">
+                    <div><h2 class="text-2xl font-black text-white">Sell Your Game</h2><p class="text-sm text-slate-400">List a full sale or a revenue-share deal with auto-pulled game stats.</p></div>
+                    <div class="space-y-3">
+                        <input id="listing-game-id" class="input-box rounded-xl px-4 py-3 w-full text-white" placeholder="Game ID or game URL">
+                        <input id="listing-title" class="input-box rounded-xl px-4 py-3 w-full text-white" placeholder="Listing title">
+                        <div class="grid grid-cols-2 gap-3">
+                            <select id="listing-type" class="input-box rounded-xl px-4 py-3 text-white"><option value="sale">Outright Sale</option><option value="revshare">Revenue Share</option></select>
+                            <input id="listing-price" class="input-box rounded-xl px-4 py-3 text-white" placeholder="Price or % offer">
+                        </div>
+                        <div class="grid grid-cols-2 gap-3">
+                            <input id="listing-discord" class="input-box rounded-xl px-4 py-3 text-white" placeholder="Seller Discord">
+                            <input id="listing-share" type="number" min="0" max="100" class="input-box rounded-xl px-4 py-3 text-white" placeholder="Revenue %">
+                        </div>
+                        <textarea id="listing-desc" class="input-box rounded-xl px-4 py-3 text-white min-h-28" placeholder="Describe the game, monetization, and reason for sale"></textarea>
+                        <button id="listing-create" class="premium-btn text-white font-bold px-4 py-3 rounded-xl w-full">Post Listing</button>
+                    </div>
+                </div>
+                <div class="space-y-4">
+                    <div class="flex flex-wrap gap-3 items-center justify-between">
+                        <div><h3 class="text-lg font-bold text-white">Browse Listings</h3><p class="text-sm text-slate-400">Sort by price, CCU, or type.</p></div>
+                        <div class="flex gap-2">
+                            <select id="listing-sort" class="input-box rounded-xl px-4 py-3 text-white"><option value="created_at">Newest</option><option value="price">Price</option><option value="ccu">CCU</option><option value="type">Type</option></select>
+                            <select id="listing-type-filter" class="input-box rounded-xl px-4 py-3 text-white"><option value="all">All</option><option value="sale">Sale</option><option value="revshare">Rev Share</option></select>
+                        </div>
+                    </div>
+                    <div id="listing-list" class="grid gap-3"></div>
+                </div>
+            </div>
+        </section>
+            </section>
+        </div>
+    </main>
+
+    <script>
+        const compareIds = [];
+        const INITIAL_TAB = {{ initial_tab|tojson }};
+        const ACTIVE_PAGE = {{ active_page|tojson }};
+        const CURRENT_SELLER = {{ (session.get('discord_id') or discord_user or 'Unknown Seller')|tojson }};
+        const esc = s => String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+        const fmt = n => Number(n || 0).toLocaleString();
+        const fetchJson = async (url, opts) => { const res = await fetch(url, opts); const data = await res.json(); if (!res.ok) throw new Error(data.error || 'Request failed'); return data; };
+        const gameIdFromInput = v => { const m = String(v || '').match(/(\d{5,})/); return m ? m[1] : String(v || '').trim(); };
+
+        function setTab(name) {
+            document.querySelectorAll('.sys-panel').forEach(el => el.classList.add('hidden'));
+            document.getElementById(`tab-${name}`).classList.remove('hidden');
+            document.querySelectorAll('.sys-tab').forEach(btn => btn.classList.remove('tab-active', 'nav-active'));
+            document.querySelector(`[data-tab="${name}"]`).classList.add('tab-active');
+        }
+
+        function comparePill(game) {
+            return `<span class="chip px-3 py-1 rounded-full flex items-center gap-2">
+                <span>${esc(game.title)}</span>
+                <button class="text-slate-400 hover:text-white" data-remove-compare="${esc(game.id)}"><i class="fa-solid fa-xmark"></i></button>
+            </span>`;
+        }
+
+        function renderGameCard(game, canSave = true) {
+            return `
+                <div class="card rounded-2xl p-4 space-y-3">
+                    <div class="flex gap-3">
+                        <img src="${esc(game.thumbnail)}" class="w-16 h-16 rounded-xl object-cover border border-[#1e1e2d]" alt="thumb">
+                        <div class="flex-1 min-w-0">
+                            <div class="flex items-start justify-between gap-2">
+                                <div class="min-w-0">
+                                    <div class="font-bold text-white truncate">${esc(game.title)}</div>
+                                    <div class="text-xs text-slate-400">${esc(game.genre || 'Live')} / ${esc(game.status || 'Stable')}</div>
+                                </div>
+                            </div>
+                            <div class="text-[11px] text-slate-500 mt-2">${esc(game.ai_explanation || 'Live game snapshot')}</div>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-3 gap-2 text-xs">
+                        <div class="panel rounded-xl p-2"><div class="text-slate-500 uppercase text-[10px]">CCU</div><div class="text-white font-mono font-bold">${fmt(game.ccu)}</div></div>
+                        <div class="panel rounded-xl p-2"><div class="text-slate-500 uppercase text-[10px]">Peak</div><div class="text-white font-mono font-bold">${fmt(game.peak_ccu)}</div></div>
+                        <div class="panel rounded-xl p-2"><div class="text-slate-500 uppercase text-[10px]">Visits</div><div class="text-white font-mono font-bold">${fmt(game.visits)}</div></div>
+                    </div>
+                    <div class="flex flex-wrap gap-2">
+                        <a href="${esc(game.roblox_link)}" target="_blank" rel="noreferrer" class="px-3 py-2 rounded-xl border border-[#2a2a40] text-slate-200 hover:bg-white/5 transition text-xs">Open Roblox</a>
+                        ${canSave ? `<button data-save-game='${JSON.stringify(game).replace(/'/g,"&#39;")}' class="px-3 py-2 rounded-xl premium-btn text-white font-bold text-xs">Save Game</button>` : ''}
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderListingCard(item) {
+            const contactHref = /^https?:\/\//i.test(item.seller_discord) ? item.seller_discord : `https://discord.com/users/${encodeURIComponent(item.seller_discord)}`;
+            const offerText = item.listing_type === 'revshare'
+                ? `${item.revenue_share ?? '0'}% revenue share`
+                : (item.asking_price || 'Negotiable');
+            return `
+                <div class="card rounded-2xl p-4 space-y-3">
+                    <div class="flex gap-3">
+                        <img src="${esc(item.thumbnail)}" class="w-20 h-20 rounded-xl object-cover border border-[#1e1e2d]" alt="thumb">
+                        <div class="flex-1">
+                            <div class="flex items-start justify-between gap-2">
+                                <div>
+                                    <div class="text-[10px] uppercase tracking-[0.28em] text-slate-500 font-bold">${esc(item.listing_type)}</div>
+                                    <div class="font-bold text-white text-lg">${esc(item.game_title)}</div>
+                                </div>
+                                <div class="text-right">
+                                    <div class="text-[10px] text-slate-500 uppercase">Peak CCU</div>
+                                    <div class="text-emerald-400 font-mono font-bold">${fmt(item.peak_ccu)}</div>
+                                </div>
+                            </div>
+                            <div class="mt-2 text-sm text-slate-300">${esc(item.description || 'No description provided.')}</div>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2 text-xs">
+                        <div class="panel rounded-xl p-2"><div class="text-slate-500 uppercase text-[10px]">Price / Offer</div><div class="text-white font-bold">${esc(offerText)}</div></div>
+                        <div class="panel rounded-xl p-2"><div class="text-slate-500 uppercase text-[10px]">Seller</div><div class="text-white font-bold truncate">${esc(item.seller_discord || '')}</div></div>
+                    </div>
+                    <div class="flex flex-wrap gap-2">
+                        <a href="${esc(item.game_url)}" target="_blank" rel="noreferrer" class="px-3 py-2 rounded-xl border border-[#2a2a40] text-slate-200 hover:bg-white/5 transition text-xs">Open Game</a>
+                        <a href="${contactHref}" target="_blank" rel="noreferrer" class="px-3 py-2 rounded-xl premium-btn text-white font-bold text-xs">Message Seller</a>
+                    </div>
+                </div>
+            `;
+        }
+
+        async function loadSearchResults(queryOverride) {
+            const prompt = queryOverride || document.getElementById('search-prompt').value.trim();
+            if (!prompt) return;
+            const filters = {
+                min_ccu: document.getElementById('search-min-ccu').value,
+                genre: document.getElementById('search-genre').value,
+                status: document.getElementById('search-status').value,
+                sort: document.getElementById('search-sort').value,
+                limit: 12,
+            };
+            const data = await fetchJson('/api/search', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ prompt, filters })
+            });
+            document.getElementById('search-summary').innerText = data.ai_response || 'Search complete.';
+            document.getElementById('history-list').insertAdjacentHTML('afterbegin', `<div class="text-xs text-slate-500">Query saved: ${esc(prompt)}</div>`);
+            document.getElementById('search-results').innerHTML = data.games.length ? data.games.map(g => renderGameCard(g, true)).join('') : '<div class="text-slate-500 text-sm">No matches.</div>';
+            attachCardActions();
+            refreshHistory();
+        }
+
+        function attachCardActions() {
+            document.querySelectorAll('[data-save-game]').forEach(btn => {
+                btn.onclick = async () => {
+                    const game = JSON.parse(btn.dataset.saveGame);
+                    await fetchJson('/api/saved-games', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ game_id: game.id, snapshot: game, game_title: game.title, thumbnail: game.thumbnail })
+                    });
+                    await refreshSaved();
+                };
+            });
+            document.querySelectorAll('[data-compare-id]').forEach(cb => {
+                cb.onchange = () => {
+                    const id = String(cb.dataset.compareId);
+                    const idx = compareIds.indexOf(id);
+                    if (cb.checked && idx === -1) compareIds.push(id);
+                    if (!cb.checked && idx >= 0) compareIds.splice(idx, 1);
+                    refreshComparePills();
+                };
+            });
+        }
+
+        function refreshComparePills() {
+            const row = document.getElementById('compare-pill-row');
+            row.innerHTML = compareIds.length ? compareIds.map(id => `<span class="chip px-3 py-1 rounded-full">${esc(id)} <button data-remove-compare="${esc(id)}" class="ml-2 text-slate-400"><i class="fa-solid fa-xmark"></i></button></span>`).join('') : '<span class="text-slate-500">No games selected yet.</span>';
+            row.querySelectorAll('[data-remove-compare]').forEach(btn => {
+                btn.onclick = () => {
+                    const id = String(btn.dataset.removeCompare);
+                    const idx = compareIds.indexOf(id);
+                    if (idx >= 0) compareIds.splice(idx, 1);
+                    refreshComparePills();
+                    refreshSearchSelectionStates();
+                };
+            });
+            refreshSearchSelectionStates();
+        }
+
+        function refreshSearchSelectionStates() {
+            document.querySelectorAll('[data-compare-id]').forEach(cb => {
+                cb.checked = compareIds.includes(String(cb.dataset.compareId));
+            });
+        }
+
+        async function refreshHistory() {
+            const data = await fetchJson('/api/history');
+            document.getElementById('history-list').innerHTML = data.items.length ? data.items.map(item => `
+                <div class="card rounded-2xl p-4 flex items-center justify-between gap-3">
+                    <div>
+                        <div class="font-bold text-white">${esc(item.query)}</div>
+                        <div class="text-xs text-slate-500">${esc(item.keyword || '')} / ${fmt(item.result_count)} results</div>
+                    </div>
+                    <button class="px-3 py-2 rounded-xl border border-[#2a2a40] text-slate-200 hover:bg-white/5 transition text-xs" data-rerun-query="${esc(item.query)}">Run again</button>
+                </div>
+            `).join('') : '<div class="text-slate-500 text-sm">No searches yet.</div>';
+            document.querySelectorAll('[data-rerun-query]').forEach(btn => btn.onclick = () => loadSearchResults(btn.dataset.rerunQuery));
+        }
+
+        async function refreshSaved() {
+            const data = await fetchJson('/api/saved-games');
+            document.getElementById('saved-list').innerHTML = data.items.length ? data.items.map(item => `
+                <div class="card rounded-2xl p-4 space-y-3">
+                    <div class="flex gap-3">
+                        <img src="${esc(item.thumbnail)}" class="w-16 h-16 rounded-xl object-cover border border-[#1e1e2d]" alt="thumb">
+                        <div class="min-w-0">
+                            <div class="font-bold text-white truncate">${esc(item.game_title)}</div>
+                            <div class="text-xs text-slate-400">Saved on ${esc(item.created_at || '')}</div>
+                        </div>
+                    </div>
+                    <div class="flex gap-2">
+                        <button class="px-3 py-2 rounded-xl border border-[#2a2a40] text-slate-200 hover:bg-white/5 transition text-xs" data-saved-compare='${JSON.stringify({ id: item.game_id, title: item.game_title }).replace(/'/g,"&#39;")}'>Compare</button>
+                        <button class="px-3 py-2 rounded-xl border border-red-900/50 text-red-300 hover:bg-red-500/10 transition text-xs" data-unsave="${esc(item.game_id)}">Remove</button>
+                    </div>
+                </div>
+            `).join('') : '<div class="text-slate-500 text-sm">Nothing saved yet.</div>';
+            document.querySelectorAll('[data-unsave]').forEach(btn => btn.onclick = async () => {
+                await fetchJson('/api/saved-games', { method: 'DELETE', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ game_id: btn.dataset.unsave }) });
+                await refreshSaved();
+            });
+            document.querySelectorAll('[data-saved-compare]').forEach(btn => btn.onclick = () => {
+                const obj = JSON.parse(btn.dataset.savedCompare);
+                window.location.href = `/compare?ids=${encodeURIComponent(obj.id)}`;
+            });
+        }
+
+        async function runCompare() {
+            if (compareIds.length < 2) {
+                document.getElementById('compare-table').innerHTML = '<div class="text-slate-500 text-sm">Pick at least two games first.</div>';
+                return;
+            }
+            const data = await fetchJson(`/api/compare?ids=${encodeURIComponent(compareIds.join(','))}`);
+            if (!data.items.length) return;
+            const keys = [
+                ['title', 'Title'],
+                ['ccu', 'Current CCU'],
+                ['peak_ccu', 'Peak CCU'],
+                ['visits', 'Visits'],
+                ['rating', 'Rating'],
+                ['avg_session', 'Avg Session'],
+                ['max_players', 'Max Players'],
+                ['trend_score', 'Trend Score'],
+                ['platform_share', 'Platform Share'],
+            ];
+            const head = data.items.map(item => `<th class="text-left p-3 min-w-56">${esc(item.title)}</th>`).join('');
+            const rows = keys.map(([k, label]) => `<tr><th class="text-left p-3 text-slate-400 font-normal">${label}</th>${data.items.map(item => `<td class="p-3 text-white">${esc(item[k] ?? '')}</td>`).join('')}</tr>`).join('');
+            document.getElementById('compare-table').innerHTML = `<table class="w-full text-sm border-separate border-spacing-0"><thead><tr><th class="p-3"></th>${head}</tr></thead><tbody>${rows}</tbody></table>`;
+        }
+
+        async function refreshListings() {
+            const sort = document.getElementById('listing-sort').value;
+            const type = document.getElementById('listing-type-filter').value;
+            const data = await fetchJson(`/api/listings?sort=${encodeURIComponent(sort)}&type=${encodeURIComponent(type)}`);
+            document.getElementById('listing-list').innerHTML = data.items.length ? data.items.map(renderListingCard).join('') : '<div class="text-slate-500 text-sm">No listings yet. Be the first.</div>';
+        }
+
+        async function createAlert() {
+            await fetchJson('/api/alerts', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    alert_name: document.getElementById('alert-name').value,
+                    target_query: document.getElementById('alert-query').value,
+                    condition_field: document.getElementById('alert-field').value,
+                    operator: document.getElementById('alert-op').value,
+                    threshold: document.getElementById('alert-threshold').value,
+                })
+            });
+            await refreshAlerts();
+        }
+
+        async function refreshAlerts() {
+            const data = await fetchJson('/api/alerts');
+            document.getElementById('alerts-list').innerHTML = data.items.length ? data.items.map(item => `
+                <div class="card rounded-2xl p-4 flex items-center justify-between gap-3">
+                    <div>
+                        <div class="font-bold text-white">${esc(item.alert_name)}</div>
+                        <div class="text-xs text-slate-400">${esc(item.condition_field)} ${esc(item.operator)} ${esc(item.threshold)}</div>
+                    </div>
+                    <div class="flex gap-2">
+                        <button class="px-3 py-2 rounded-xl border border-[#2a2a40] text-slate-200 hover:bg-white/5 transition text-xs" data-toggle-alert="${item.id}" data-enabled="${item.enabled ? '1' : '0'}">${item.enabled ? 'On' : 'Off'}</button>
+                        <button class="px-3 py-2 rounded-xl border border-red-900/50 text-red-300 hover:bg-red-500/10 transition text-xs" data-delete-alert="${item.id}">Delete</button>
+                    </div>
+                </div>
+            `).join('') : '<div class="text-slate-500 text-sm">No alerts created yet.</div>';
+            document.querySelectorAll('[data-toggle-alert]').forEach(btn => btn.onclick = async () => {
+                const enabled = btn.dataset.enabled !== '1';
+                await fetchJson('/api/alerts', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: btn.dataset.toggleAlert, enabled }) });
+                await refreshAlerts();
+            });
+            document.querySelectorAll('[data-delete-alert]').forEach(btn => btn.onclick = async () => {
+                await fetchJson('/api/alerts', { method: 'DELETE', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: btn.dataset.deleteAlert }) });
+                await refreshAlerts();
+            });
+        }
+
+        async function createListing() {
+            const rawId = gameIdFromInput(document.getElementById('listing-game-id').value);
+            const snapshot = await fetchJson(`/api/game/${rawId}`);
+            await fetchJson('/api/listings', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    game_id: rawId,
+                    listing_type: document.getElementById('listing-type').value,
+                    asking_price: document.getElementById('listing-price').value,
+                    revenue_share: document.getElementById('listing-share').value,
+                    seller_discord: document.getElementById('listing-discord').value,
+                    seller_name: CURRENT_SELLER,
+                    description: document.getElementById('listing-desc').value,
+                    game_title: document.getElementById('listing-title').value || snapshot.title,
+                    game_url: snapshot.roblox_link,
+                    thumbnail: snapshot.thumbnail,
+                    snapshot
+                })
+            });
+            await refreshListings();
+        }
+
+        document.querySelectorAll('.sys-tab').forEach(btn => btn.onclick = () => setTab(btn.dataset.tab));
+        document.getElementById('run-search').onclick = () => loadSearchResults();
+        document.getElementById('compare-run').onclick = runCompare;
+        document.getElementById('compare-from-input').onclick = () => {
+            const manual = document.getElementById('compare-ids').value.split(',').map(s => s.trim()).filter(Boolean);
+            manual.forEach(id => { if (!compareIds.includes(id)) compareIds.push(id); });
+            refreshComparePills();
+            runCompare();
+        };
+        document.getElementById('alert-create').onclick = createAlert;
+        document.getElementById('listing-create').onclick = createListing;
+        document.getElementById('listing-sort').onchange = refreshListings;
+        document.getElementById('listing-type-filter').onchange = refreshListings;
+        document.querySelectorAll('[data-refresh="history"]').forEach(btn => btn.onclick = refreshHistory);
+        document.querySelectorAll('[data-refresh="saved"]').forEach(btn => btn.onclick = refreshSaved);
+        document.querySelectorAll('[data-refresh="alerts"]').forEach(btn => btn.onclick = refreshAlerts);
+
+        async function boot() {
+            setTab(INITIAL_TAB || (ACTIVE_PAGE === 'systems' ? 'search' : ACTIVE_PAGE) || 'search');
+            if (ACTIVE_PAGE === 'search' || ACTIVE_PAGE === 'systems') {
+                refreshComparePills();
+                await loadSearchResults();
+                return;
+            }
+            if (ACTIVE_PAGE === 'history') {
+                await refreshHistory();
+                return;
+            }
+            if (ACTIVE_PAGE === 'saved') {
+                await refreshSaved();
+                return;
+            }
+            if (ACTIVE_PAGE === 'compare') {
+                const preset = new URLSearchParams(window.location.search).get('ids') || '';
+                compareIds.splice(0, compareIds.length);
+                preset.split(',').map(s => s.trim()).filter(Boolean).forEach(id => compareIds.push(id));
+                const compareInput = document.getElementById('compare-ids');
+                if (compareInput) compareInput.value = preset;
+                refreshComparePills();
+                if (preset) await runCompare();
+                return;
+            }
+            if (ACTIVE_PAGE === 'alerts') {
+                await refreshAlerts();
+                return;
+            }
+            if (ACTIVE_PAGE === 'sell') {
+                await refreshListings();
+                return;
+            }
+            await loadSearchResults();
+        }
+        boot().catch(console.error);
+    </script>
+</body>
+</html>
